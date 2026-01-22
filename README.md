@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Virtuans Voice Agent (Sunmarke School)
 
-## Getting Started
+A voice-enabled AI agent that answers questions about Sunmarke School using RAG and compares responses from **Gemini**, **DeepSeek**, and **Kimi (Moonshot)**.
 
-First, run the development server:
+## Features
+- **Voice Interaction**: Speak directly to the app using the Web Speech API.
+- **Multi-Model Comparison**: View and hear responses from 3 leading LLMs side-by-side.
+- **RAG Pipeline**: Retrieves accurate information from Sunmarke School's website using Pinecone vector search.
+- **Audio Playback**: Text-to-Speech (TTS) for all generated responses.
+- **Responsive Design**: Modern, glassmorphism UI built with Next.js and Tailwind CSS.
 
+## Architecture
+1.  **Ingestion Service**:
+    -   Scrapes `sunmarke.com` using `cheerio`.
+    -   Chunks text with `RecursiveCharacterTextSplitter`.
+    -   Generates embeddings using **Gemini `text-embedding-004`**.
+    -   Stores vectors in **Pinecone**.
+2.  **Frontend (Next.js)**:
+    -   Captures voice input via `webkitSpeechRecognition`.
+    -   Sends text query to API.
+    -   Displays streaming-like UI.
+    -   Synthesizes speech using `speechSynthesis`.
+3.  **Backend API (Next.js Server Route)**:
+    -   Embeds user query (Gemini).
+    -   Queries Pinecone for context.
+    -   Dispatches prompts in parallel to Gemini, DeepSeek, and Kimi APIs.
+
+## Setup Instructions
+
+### Prerequisites
+- Node.js 18+
+- API Keys for: Google Gemini, Pinecone, DeepSeek, Moonshot (Kimi).
+
+### Installation
+1.  Clone the repository:
+    ```bash
+    git clone <repo-url>
+    cd virtuans-voice-agent
+    ```
+2.  Install dependencies:
+    ```bash
+    npm install --legacy-peer-deps
+    ```
+3.  Configure Environment:
+    Copy `.env.example` to `.env.local` and fill in your keys:
+    ```bash
+    cp .env.example .env.local
+    ```
+
+### Ingestion (First Run Only)
+Run the ingestion script to populate the vector database:
+```bash
+npx tsx scripts/ingest.ts
+```
+*Note: This creates the 'virtuans-index' in Pinecone if it doesn't exist and uploads parsed content.*
+
+### Running locally
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+Open [http://localhost:3000](http://localhost:3000).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deployment (Vercel)
+1.  Push to GitHub.
+2.  Import project in Vercel.
+3.  Add the Environment Variables from `.env.local` to Vercel Project Settings.
+4.  Deploy.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estimated Costs (per 1,000 queries)
+*Using Free Tiers available as of Q4 2024:*
+-   **Embedding (Gemini)**: Free (within limits).
+-   **Vector DB (Pinecone)**: Free (Starter Tier).
+-   **Gemini Pro**: Free (up to 60 QPM).
+-   **DeepSeek / Kimi**: Low cost / Free tiers available.
+-   **Vercel**: Free (Hobby Tier).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Rough Estimate for Production (Paid)**: ~$0.50 - $1.00 per 1,000 queries (depending on input token size for RAG).
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Assumptions & Limitations
+-   **Voice Support**: Relies on `Web Speech API`, which works best in Chrome/Edge/Safari. Firefox support is limited.
+-   **Scraping**: The ingestion script scrapes a selected list of pages. It does not crawl the entire site depth to avoid rate limits during the assessment.
