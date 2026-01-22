@@ -35,7 +35,7 @@ A voice-enabled AI agent that answers questions about Sunmarke School using RAG 
 1.  Clone the repository:
     ```bash
     git clone <repo-url>
-    cd virtuans-voice-agent
+    cd multi-modal-voice-agent
     ```
 2.  Install dependencies:
     ```bash
